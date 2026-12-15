@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>학습 일정 관리</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="planner">
+    <header>
+      <h1>오늘의 todo</h1>
+      <p>오늘 해야 할 공부를 정리해 보세요!</p>
+    </header>
+
+    <form id="schedule-form">
+      <label for="schedule-title">일정 제목</label>
+      <div class="form-row">
+        <input id="schedule-title" type="text" placeholder="공부할 일을 입력하세요">
+        <button class="add-button" type="submit">추가</button>
+      </div>
+    </form>
+
+    <section aria-labelledby="schedule-heading">
+      <h2 id="schedule-heading">나의 학습 일정</h2>
+      <p id="empty-message">아직 추가한 일정이 없어요.</p>
+      <ul id="schedule-list"></ul>
+    </section>
+
+    <footer>
+      <p id="remaining-count" role="status">남은 일정 0개</p>
+    </footer>
+  </main>
+</body>
+</html>

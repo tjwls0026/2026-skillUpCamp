@@ -1,0 +1,146 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 6vw, 4rem) 1rem;
+  background: #eef4f1;
+  color: #172c26;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.planner {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 2.5rem);
+  border: 1px solid #d6e3dc;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+header {
+  margin-bottom: 2rem;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+header p, #empty-message {
+  color: #52655e;
+}
+
+#schedule-form {
+  margin-bottom: 2rem;
+}
+
+#schedule-form label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+/* 좁은 화면에서도 입력칸이 버튼 옆에서 줄어들게 합니다. */
+.form-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+input, button {
+  font: inherit;
+}
+
+#schedule-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid #839b90;
+  border-radius: 0.5rem;
+}
+
+button {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.add-button {
+  background: #886600;
+  color: #fff;
+}
+
+.delete-button {
+  background: #fff;
+  border-color: #e6d2d2;
+  color: #943838;
+}
+
+:focus-visible {
+  outline: 2px solid #176347;
+  outline-offset: 3px;
+}
+
+#schedule-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.65rem;
+  background: #f0f6f3;
+}
+
+.schedule-item label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.schedule-item input {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: #176347;
+}
+
+.schedule-title {
+  overflow-wrap: anywhere;
+}
+
+/* 체크한 일정은 제목에 줄을 그어 구분합니다. */
+.schedule-item input:checked + .schedule-title {
+  color: #52655e;
+  text-decoration: line-through;
+}
+
+footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d6e3dc;
+  color: #176347;
+  font-weight: 600;
+}

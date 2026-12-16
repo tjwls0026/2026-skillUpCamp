@@ -1,5 +1,6 @@
 const form = document.querySelector('#schedule-form');
 const titleInput = document.querySelector('#schedule-title');
+const tagInputs = Array.from(form.querySelectorAll('input[name="tag"]'));
 const titleError = document.querySelector('#title-error');
 const scheduleList = document.querySelector('#schedule-list');
 const emptyMessage = document.querySelector('#empty-message');
@@ -30,6 +31,11 @@ const todayDueCount = document.querySelector('#today-due-count');
 const weekDueCount = document.querySelector('#week-due-count');
 const filterBar = document.querySelector('#deadline-filter-bar');
 const filterLabel = document.querySelector('#deadline-filter-label');
+const scheduleSearch = document.querySelector('#schedule-search');
+const scheduleStatus = document.querySelector('#schedule-status');
+const scheduleProgress = document.querySelector('#schedule-progress');
+const progressPercent = document.querySelector('#progress-percent');
+const progressCaption = document.querySelector('#progress-caption');
 let activeDeadlineFilter = null;
 let selectedDeadlineDate = new Date();
 
@@ -49,27 +55,37 @@ function updateDeadlineSummary() {
   let todayCount = 0;
   let weekCount = 0;
   let visibleCount = 0;
+  const search = scheduleSearch.value.trim().toLocaleLowerCase('ko');
+  const status = scheduleStatus.value;
 
   for (const [schedule, row] of scheduleRows) {
     const isToday = schedule.deadline === todayKey;
     const isThisWeek = schedule.deadline >= weekStart && schedule.deadline <= weekEnd;
     if (isToday) todayCount += 1;
     if (isThisWeek) weekCount += 1;
+    // 검색어, 완료 상태, 마감일 조건을 모두 만족하는 일정만 표시합니다.
     row.hidden = (activeDeadlineFilter === 'today' && !isToday) ||
-      (activeDeadlineFilter === 'week' && !isThisWeek);
+      (activeDeadlineFilter === 'week' && !isThisWeek) ||
+      (status === 'done' && !schedule.completed) || (status === 'pending' && schedule.completed) ||
+      !schedule.title.toLocaleLowerCase('ko').includes(search);
     if (!row.hidden) visibleCount += 1;
   }
 
   todayDueCount.textContent = `${todayCount}건`;
   weekDueCount.textContent = `${weekCount}건`;
   emptyMessage.hidden = visibleCount > 0;
-  emptyMessage.textContent = activeDeadlineFilter ? '해당하는 마감 일정이 없어요.' : '아직 추가한 일정이 없어요.';
-  filterBar.hidden = activeDeadlineFilter === null;
-  filterLabel.textContent = activeDeadlineFilter === 'today' ? '오늘 마감 일정' : '이번 주 마감 일정';
+  const isFiltered = Boolean(activeDeadlineFilter || search || status !== 'all');
+  emptyMessage.textContent = isFiltered ? '조건에 맞는 일정이 없어요.' : '아직 추가한 일정이 없어요.';
+  filterBar.hidden = !isFiltered;
+  const filterName = { today: '오늘 마감', week: '이번 주 마감' }[activeDeadlineFilter] ?? '검색 및 상태 필터';
+  filterLabel.textContent = `${filterName} · ${visibleCount}개`;
   for (const button of filterButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.deadlineFilter === activeDeadlineFilter));
   }
 }
+
+scheduleSearch.addEventListener('input', updateDeadlineSummary);
+scheduleStatus.addEventListener('change', updateDeadlineSummary);
 
 for (const button of filterButtons) {
   button.addEventListener('click', () => {
@@ -81,8 +97,10 @@ for (const button of filterButtons) {
 document.querySelector('#clear-deadline-filter').addEventListener('click', () => {
   const activeButton = Array.from(filterButtons).find((button) => button.dataset.deadlineFilter === activeDeadlineFilter);
   activeDeadlineFilter = null;
+  scheduleSearch.value = '';
+  scheduleStatus.value = 'all';
   updateDeadlineSummary();
-  activeButton?.focus();
+  (activeButton ?? scheduleSearch).focus();
 });
 
 function renderDeadlineCalendar() {
@@ -237,6 +255,9 @@ function showScheduleForm(schedule, saveEdit) {
   submitSchedule.textContent = schedule ? '저장' : '추가';
   titleInput.value = schedule?.title ?? '';
   setDueDate(readDeadline(schedule?.deadline));
+  for (const input of tagInputs) {
+    input.checked = Array.isArray(schedule?.tags) && schedule.tags.includes(input.value);
+  }
   scheduleDialog.showModal();
 }
 
@@ -261,6 +282,11 @@ document.querySelector('#clear-date').addEventListener('click', () => {
 function updateSummary() {
   // 체크하지 않은 일정만 남은 개수에 넣습니다.
   const remaining = scheduleList.querySelectorAll('input:not(:checked)').length;
+  const completed = schedules.length - remaining;
+  const percent = schedules.length ? Math.round(completed / schedules.length * 100) : 0;
+  scheduleProgress.value = percent;
+  progressPercent.textContent = `${percent}%`;
+  progressCaption.textContent = `${schedules.length}개 중 ${completed}개 완료`;
   remainingCount.textContent = `남은 일정 ${remaining}개`;
   updateDeadlineSummary();
   renderDeadlineCalendar();
@@ -284,6 +310,7 @@ form.addEventListener('submit', (event) => {
   const schedule = {
     title: titleInput.value,
     deadline: dueDate ? dateKey(dueDate) : null,
+    tags: tagInputs.filter((input) => input.checked).map((input) => input.value),
   };
   if (applyEdit) {
     applyEdit(schedule);
@@ -322,6 +349,8 @@ function addScheduleRow(schedule) {
   label.append(checkbox, details);
 
   const deadline = document.createElement('time');
+  const tagList = document.createElement('span');
+  tagList.className = 'schedule-tags';
   const editButton = document.createElement('button');
   editButton.type = 'button';
   editButton.className = 'outline-button';
@@ -357,12 +386,24 @@ function addScheduleRow(schedule) {
     editButton.setAttribute('aria-label', `${schedule.title} 수정`);
     deleteButton.setAttribute('aria-label', `${schedule.title} 삭제`);
     deadline.remove();
+    tagList.remove();
     const date = readDeadline(schedule.deadline);
     if (date) {
       deadline.dateTime = schedule.deadline;
       deadline.textContent = `마감일 ${dateFormat.format(date)}`;
       details.append(deadline);
     }
+
+    // 저장된 태그가 없는 예전 일정도 그대로 표시합니다.
+    tagList.replaceChildren();
+    for (const input of tagInputs) {
+      if (!Array.isArray(schedule.tags) || !schedule.tags.includes(input.value)) continue;
+      const tag = document.createElement('span');
+      tag.className = 'schedule-tag';
+      tag.textContent = `#${input.value}`;
+      tagList.append(tag);
+    }
+    if (tagList.children.length > 0) details.append(tagList);
   }
 
   updateDetails();

@@ -10,24 +10,41 @@
 <body>
   <main class="planner">
     <header>
-      <h1>오늘의 todo</h1>
-      <p>오늘 해야 할 공부를 정리해 보세요!</p>
+      <div>
+        <h1>오늘의 todo</h1>
+        <p>공부할 일과 마감일을 한곳에서 관리하세요.</p>
+      </div>
+      <button id="open-schedule" class="add-button" type="button"><span aria-hidden="true">＋</span> 일정 추가</button>
     </header>
 
-    <div class="deadline-summary" role="group" aria-label="마감일로 일정 보기">
-      <button class="summary-button" type="button" data-deadline-filter="today" aria-controls="schedule-list" aria-pressed="false">
-        <span>오늘 마감</span><strong id="today-due-count">0건</strong>
-      </button>
-      <button class="summary-button" type="button" data-deadline-filter="week" aria-controls="schedule-list" aria-pressed="false">
-        <span>이번 주 마감</span><strong id="week-due-count">0건</strong>
-      </button>
+    <div class="dashboard-summary">
+      <div class="deadline-summary" role="group" aria-label="마감일로 일정 보기">
+        <button class="summary-button" type="button" data-deadline-filter="today" aria-controls="schedule-list" aria-pressed="false">
+          <span>오늘 마감</span><strong id="today-due-count">0건</strong>
+        </button>
+        <button class="summary-button" type="button" data-deadline-filter="week" aria-controls="schedule-list" aria-pressed="false">
+          <span>이번 주 마감</span><strong id="week-due-count">0건</strong>
+        </button>
+      </div>
+      <div class="progress-card">
+        <label for="schedule-progress">전체 완료율 <strong id="progress-percent">0%</strong></label>
+        <progress id="schedule-progress" max="100" value="0"></progress>
+        <p id="progress-caption">0개 중 0개 완료</p>
+      </div>
     </div>
 
     <div class="planner-columns">
       <section class="planner-panel" aria-labelledby="schedule-heading">
         <div class="panel-heading">
           <h2 id="schedule-heading">나의 학습 일정</h2>
-          <button id="open-schedule" class="add-button" type="button">일정 추가</button>
+        </div>
+        <div class="schedule-toolbar" role="group" aria-label="일정 검색 및 상태 필터">
+          <label>일정 검색<input id="schedule-search" type="search" placeholder="일정 이름으로 검색"></label>
+          <label>완료 상태<select id="schedule-status">
+            <option value="all">전체</option>
+            <option value="pending">미완료</option>
+            <option value="done">완료</option>
+          </select></label>
         </div>
         <div id="deadline-filter-bar" hidden>
           <p id="deadline-filter-label" role="status"></p>
@@ -70,6 +87,18 @@
 
       <label for="open-calendar">마감일</label>
       <button id="open-calendar" class="outline-button" type="button" aria-haspopup="dialog">마감일 선택</button>
+
+      <fieldset class="tag-picker">
+        <legend>해시태그 (선택)</legend>
+        <div class="tag-options">
+          <label><input type="checkbox" name="tag" value="공부"><span>#공부</span></label>
+          <label><input type="checkbox" name="tag" value="시험"><span>#시험</span></label>
+          <label><input type="checkbox" name="tag" value="게임"><span>#게임</span></label>
+          <label><input type="checkbox" name="tag" value="운동"><span>#운동</span></label>
+          <label><input type="checkbox" name="tag" value="취미"><span>#취미</span></label>
+          <label><input type="checkbox" name="tag" value="약속"><span>#약속</span></label>
+        </div>
+      </fieldset>
 
       <div class="dialog-actions">
         <button id="cancel-schedule" class="outline-button" type="button">취소</button>

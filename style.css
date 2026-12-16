@@ -2,25 +2,89 @@
   box-sizing: border-box;
 }
 
+/* 목록, 달력, 입력 창에 같은 색을 사용합니다. */
+:root {
+  --ink: #172b49;
+  --muted: #52647d;
+  --accent: #294f8e;
+  --line: #dce5f1;
+  --surface: #f4f7fc;
+}
+
 body {
   margin: 0;
   padding: clamp(1rem, 6vw, 4rem) 1rem;
-  background: #eef4f1;
-  color: #172c26;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 12% 0%, #e2edff, transparent 56%), #f3f6fb;
+  color: var(--ink);
   font: 1rem/1.55 system-ui, sans-serif;
 }
 
 .planner {
-  max-width: 38rem;
+  max-width: 90rem;
   margin: 0 auto;
-  padding: clamp(1rem, 5vw, 2.5rem);
-  border: 1px solid #d6e3dc;
-  border-radius: 1.25rem;
-  background: #fff;
 }
 
-header {
-  margin-bottom: 2rem;
+.planner-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.deadline-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2vw, 1rem);
+  margin-bottom: clamp(1rem, 2vw, 1.75rem);
+}
+
+.summary-button {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+.summary-button strong {
+  font-size: clamp(1.2rem, 3vw, 1.75rem);
+  color: var(--accent);
+}
+
+.summary-button:hover,
+.summary-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #e3effc;
+}
+
+#deadline-filter-bar:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.planner-panel {
+  min-width: 0;
+  padding: clamp(0.75rem, 2vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(26 49 86 / 7%);
+}
+
+.planner > header {
+  margin-bottom: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1.35rem, 4vw, 3rem);
+  border-radius: 1.25rem;
+  background: linear-gradient(115deg, #132746, #294d83);
+  color: #fff;
+  box-shadow: 0 12px 28px rgb(19 39 70 / 16%);
 }
 
 h1, h2, p {
@@ -28,7 +92,8 @@ h1, h2, p {
 }
 
 h1 {
-  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  letter-spacing: -0.045em;
 }
 
 h2 {
@@ -36,12 +101,37 @@ h2 {
   margin-bottom: 0.75rem;
 }
 
-header p, #empty-message {
-  color: #52655e;
+.planner > header p {
+  margin-top: 0.3rem;
+  color: #dce8fc;
 }
 
-#open-schedule {
-  margin-bottom: 2rem;
+#empty-message, #deadline-empty {
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.65rem;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.panel-heading h2 {
+  margin-bottom: 0;
+}
+
+/* 좁은 화면에서는 목록 아래에 달력을 배치합니다. */
+@media (max-width: 48rem) {
+  .planner-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .calendar-header, .dialog-actions {
@@ -71,6 +161,11 @@ button {
 .add-button {
   background: #c5dbf6;
   color: #183451;
+  font-weight: 650;
+}
+
+.add-button:hover {
+  background: #b5d0f4;
 }
 
 .delete-button {
@@ -80,7 +175,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid #176347;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -92,14 +187,15 @@ button {
   list-style: none;
 }
 
-.schedule-item {
+.schedule-item:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.5rem 0.65rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
   border-radius: 0.65rem;
-  background: #f0f6f3;
+  background: var(--surface);
 }
 
 .schedule-item label {
@@ -125,7 +221,7 @@ button {
   width: 1.1rem;
   height: 1.1rem;
   margin: 0;
-  accent-color: #176347;
+  accent-color: var(--accent);
 }
 
 .schedule-title {
@@ -134,7 +230,7 @@ button {
 
 /* 체크한 일정은 제목에 줄을 그어 구분합니다. */
 .schedule-item input:checked + .schedule-details .schedule-title {
-  color: #52655e;
+  color: var(--muted);
   text-decoration: line-through;
 }
 
@@ -144,13 +240,13 @@ button {
 
 .schedule-details time {
   display: block;
-  color: #52655e;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
 /* 달력이 추가 창 위에 열릴 때 뒤쪽 화면을 어둡게 합니다. */
 dialog::backdrop {
-  background: rgb(23 44 38 / 35%);
+  background: rgb(19 39 70 / 42%);
 }
 
 dialog {
@@ -158,8 +254,9 @@ dialog {
   width: min(24rem, calc(100% - 2rem));
   max-height: calc(100% - 2rem);
   padding: clamp(0.85rem, 4vw, 1.5rem);
-  border: 1px solid #d6e3dc;
+  border: 1px solid var(--line);
   border-radius: 1rem;
+  box-shadow: 0 20px 55px rgb(19 39 70 / 24%);
   color: inherit;
 }
 
@@ -176,9 +273,13 @@ dialog {
 }
 
 .outline-button {
-  border-color: #839b90;
+  border-color: #a9b9ce;
   background: #fff;
   color: inherit;
+}
+
+.outline-button:hover {
+  background: var(--surface);
 }
 
 .dialog-actions {
@@ -209,22 +310,94 @@ dialog {
 }
 
 .calendar-day:hover {
-  background: #eef4f1;
+  background: var(--surface);
 }
 
 .calendar-day[aria-current="date"] {
-  border-color: #176347;
+  border-color: var(--accent);
 }
 
 .calendar-day[aria-pressed="true"] {
-  background: #176347;
+  background: var(--accent);
   color: #fff;
+}
+
+.deadline-weekdays {
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.deadline-panel .calendar-day {
+  display: grid;
+  place-content: center;
+  min-height: 3rem;
+  border-radius: 0.65rem;
+}
+
+.deadline-panel .calendar-day:not([aria-pressed="true"]) {
+  background: var(--surface);
+}
+
+.deadline-panel .calendar-day:not([aria-pressed="true"]):hover {
+  border-color: #a9b9ce;
+}
+
+.deadline-panel .calendar-day.has-deadline:not([aria-pressed="true"]) {
+  background: #e3effc;
+  color: #183451;
+}
+
+.deadline-day-count {
+  min-height: 1em;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.deadline-details {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.deadline-details h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+#deadline-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deadline-entry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.3rem 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.deadline-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.deadline-status.is-urgent {
+  color: #943838;
+  font-weight: 600;
 }
 
 footer {
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #d6e3dc;
-  color: #176347;
+  border-top: 1px solid var(--line);
+  color: var(--accent);
   font-weight: 600;
 }

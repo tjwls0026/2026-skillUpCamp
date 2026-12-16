@@ -13,12 +13,152 @@ const openCalendar = document.querySelector('#open-calendar');
 const calendarDialog = document.querySelector('#calendar-dialog');
 const calendarMonth = document.querySelector('#calendar-month');
 const calendarDays = document.querySelector('#calendar-days');
+const deadlineMonth = document.querySelector('#deadline-month');
+const deadlineDays = document.querySelector('#deadline-days');
+const deadlineDate = document.querySelector('#deadline-date');
+const deadlineEmpty = document.querySelector('#deadline-empty');
+const deadlineList = document.querySelector('#deadline-list');
 const dateFormat = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long' });
 let dueDate = null;
 let shownMonth = new Date();
 let applyEdit = null;
 const storageKey = 'study-planner.schedules';
 const schedules = loadSchedules();
+const scheduleRows = new Map();
+const filterButtons = document.querySelectorAll('[data-deadline-filter]');
+const todayDueCount = document.querySelector('#today-due-count');
+const weekDueCount = document.querySelector('#week-due-count');
+const filterBar = document.querySelector('#deadline-filter-bar');
+const filterLabel = document.querySelector('#deadline-filter-label');
+let activeDeadlineFilter = null;
+let selectedDeadlineDate = new Date();
+
+function dateKey(date) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-');
+}
+
+function updateDeadlineSummary() {
+  const today = new Date();
+  const todayKey = dateKey(today);
+  // 이번 주는 월요일부터 일요일까지로 계산합니다.
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (today.getDay() + 6) % 7);
+  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+  const weekStart = dateKey(monday);
+  const weekEnd = dateKey(sunday);
+  let todayCount = 0;
+  let weekCount = 0;
+  let visibleCount = 0;
+
+  for (const [schedule, row] of scheduleRows) {
+    const isToday = schedule.deadline === todayKey;
+    const isThisWeek = schedule.deadline >= weekStart && schedule.deadline <= weekEnd;
+    if (isToday) todayCount += 1;
+    if (isThisWeek) weekCount += 1;
+    row.hidden = (activeDeadlineFilter === 'today' && !isToday) ||
+      (activeDeadlineFilter === 'week' && !isThisWeek);
+    if (!row.hidden) visibleCount += 1;
+  }
+
+  todayDueCount.textContent = `${todayCount}건`;
+  weekDueCount.textContent = `${weekCount}건`;
+  emptyMessage.hidden = visibleCount > 0;
+  emptyMessage.textContent = activeDeadlineFilter ? '해당하는 마감 일정이 없어요.' : '아직 추가한 일정이 없어요.';
+  filterBar.hidden = activeDeadlineFilter === null;
+  filterLabel.textContent = activeDeadlineFilter === 'today' ? '오늘 마감 일정' : '이번 주 마감 일정';
+  for (const button of filterButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.deadlineFilter === activeDeadlineFilter));
+  }
+}
+
+for (const button of filterButtons) {
+  button.addEventListener('click', () => {
+    activeDeadlineFilter = button.dataset.deadlineFilter;
+    updateDeadlineSummary();
+  });
+}
+
+document.querySelector('#clear-deadline-filter').addEventListener('click', () => {
+  const activeButton = Array.from(filterButtons).find((button) => button.dataset.deadlineFilter === activeDeadlineFilter);
+  activeDeadlineFilter = null;
+  updateDeadlineSummary();
+  activeButton?.focus();
+});
+
+function renderDeadlineCalendar() {
+  const year = selectedDeadlineDate.getFullYear();
+  const month = selectedDeadlineDate.getMonth();
+  const selectedKey = dateKey(selectedDeadlineDate);
+  const todayKey = dateKey(new Date());
+  const firstWeekday = new Date(year, month, 1).getDay();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  const byDeadline = new Map();
+
+  // 마감일이 같은 일정들을 모아 날짜별 개수를 표시합니다.
+  for (const schedule of schedules) {
+    if (!schedule.deadline) continue;
+    if (!byDeadline.has(schedule.deadline)) byDeadline.set(schedule.deadline, []);
+    byDeadline.get(schedule.deadline).push(schedule);
+  }
+
+  deadlineMonth.textContent = `${year}년 ${month + 1}월`;
+  deadlineDays.replaceChildren();
+  for (let day = 1; day <= lastDay; day += 1) {
+    const date = new Date(year, month, day);
+    const key = dateKey(date);
+    const count = byDeadline.get(key)?.length ?? 0;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = count ? 'calendar-day has-deadline' : 'calendar-day';
+    button.setAttribute('aria-label', `${dateFormat.format(date)}, 마감 일정 ${count}개`);
+    button.setAttribute('aria-pressed', String(key === selectedKey));
+    if (key === todayKey) button.setAttribute('aria-current', 'date');
+    if (day === 1) button.style.gridColumnStart = firstWeekday + 1;
+    const number = document.createElement('span');
+    number.textContent = day;
+    const marker = document.createElement('span');
+    marker.className = 'deadline-day-count';
+    marker.textContent = count ? `${count}건` : '';
+    button.append(number, marker);
+    button.addEventListener('click', () => {
+      selectedDeadlineDate = date;
+      renderDeadlineCalendar();
+      deadlineDays.querySelector('[aria-pressed="true"]')?.focus();
+    });
+    deadlineDays.append(button);
+  }
+
+  const dueSchedules = byDeadline.get(selectedKey) ?? [];
+  deadlineDate.textContent = `${dateFormat.format(selectedDeadlineDate)} 마감`;
+  deadlineEmpty.hidden = dueSchedules.length > 0;
+  deadlineList.replaceChildren();
+  for (const schedule of dueSchedules) {
+    const entry = document.createElement('li');
+    entry.className = 'deadline-entry';
+    const title = document.createElement('span');
+    title.textContent = schedule.title;
+    const status = document.createElement('span');
+    status.className = 'deadline-status';
+    if (schedule.completed) {
+      status.textContent = '완료';
+    } else if (selectedKey <= todayKey) {
+      status.textContent = selectedKey === todayKey ? '오늘 마감' : '기한 지남';
+      status.className += ' is-urgent';
+    } else {
+      status.textContent = '미완료';
+    }
+    entry.append(title, status);
+    deadlineList.append(entry);
+  }
+}
+
+function moveDeadlineMonth(offset) {
+  selectedDeadlineDate = new Date(selectedDeadlineDate.getFullYear(), selectedDeadlineDate.getMonth() + offset, 1);
+  renderDeadlineCalendar();
+}
+
+document.querySelector('#deadline-previous').addEventListener('click', () => moveDeadlineMonth(-1));
+document.querySelector('#deadline-next').addEventListener('click', () => moveDeadlineMonth(1));
 
 function loadSchedules() {
   try {
@@ -122,7 +262,8 @@ function updateSummary() {
   // 체크하지 않은 일정만 남은 개수에 넣습니다.
   const remaining = scheduleList.querySelectorAll('input:not(:checked)').length;
   remainingCount.textContent = `남은 일정 ${remaining}개`;
-  emptyMessage.hidden = scheduleList.children.length > 0;
+  updateDeadlineSummary();
+  renderDeadlineCalendar();
 }
 
 form.addEventListener('submit', (event) => {
@@ -142,8 +283,7 @@ form.addEventListener('submit', (event) => {
   // 마감일은 시간대와 관계없는 연-월-일 문자열로 저장합니다.
   const schedule = {
     title: titleInput.value,
-    deadline: dueDate ? [dueDate.getFullYear(), dueDate.getMonth() + 1, dueDate.getDate()]
-      .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-') : null,
+    deadline: dueDate ? dateKey(dueDate) : null,
   };
   if (applyEdit) {
     applyEdit(schedule);
@@ -199,9 +339,12 @@ function addScheduleRow(schedule) {
   deleteButton.textContent = '삭제';
   deleteButton.addEventListener('click', () => {
     // 누른 버튼이 속한 일정 한 줄만 지웁니다.
-    const nextButton = item.nextElementSibling?.querySelector('.delete-button');
-    const previousButton = item.previousElementSibling?.querySelector('.delete-button');
+    const visibleRows = Array.from(scheduleList.children).filter((row) => !row.hidden);
+    const index = visibleRows.indexOf(item);
+    const nextButton = visibleRows[index + 1]?.querySelector('.delete-button');
+    const previousButton = visibleRows[index - 1]?.querySelector('.delete-button');
     item.remove();
+    scheduleRows.delete(schedule);
     schedules.splice(schedules.indexOf(schedule), 1);
     updateSummary();
     saveSchedules();
@@ -228,6 +371,7 @@ function addScheduleRow(schedule) {
   actions.append(editButton, deleteButton);
   item.append(label, actions);
   scheduleList.append(item);
+  scheduleRows.set(schedule, item);
 }
 
 schedules.forEach(addScheduleRow);

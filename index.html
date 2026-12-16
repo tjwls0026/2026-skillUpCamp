@@ -14,18 +14,51 @@
       <p>오늘 해야 할 공부를 정리해 보세요!</p>
     </header>
 
-    <button id="open-schedule" class="add-button" type="button">일정 추가</button>
+    <div class="deadline-summary" role="group" aria-label="마감일로 일정 보기">
+      <button class="summary-button" type="button" data-deadline-filter="today" aria-controls="schedule-list" aria-pressed="false">
+        <span>오늘 마감</span><strong id="today-due-count">0건</strong>
+      </button>
+      <button class="summary-button" type="button" data-deadline-filter="week" aria-controls="schedule-list" aria-pressed="false">
+        <span>이번 주 마감</span><strong id="week-due-count">0건</strong>
+      </button>
+    </div>
 
-    <section aria-labelledby="schedule-heading">
-      <h2 id="schedule-heading">나의 학습 일정</h2>
-      <p id="empty-message">아직 추가한 일정이 없어요.</p>
-      <ul id="schedule-list"></ul>
-    </section>
+    <div class="planner-columns">
+      <section class="planner-panel" aria-labelledby="schedule-heading">
+        <div class="panel-heading">
+          <h2 id="schedule-heading">나의 학습 일정</h2>
+          <button id="open-schedule" class="add-button" type="button">일정 추가</button>
+        </div>
+        <div id="deadline-filter-bar" hidden>
+          <p id="deadline-filter-label" role="status"></p>
+          <button id="clear-deadline-filter" class="outline-button" type="button">전체 보기</button>
+        </div>
+        <p id="empty-message">아직 추가한 일정이 없어요.</p>
+        <ul id="schedule-list"></ul>
+        <footer>
+          <p id="remaining-count" role="status">남은 일정 0개</p>
+          <p id="storage-message" role="status" hidden></p>
+        </footer>
+      </section>
 
-    <footer>
-      <p id="remaining-count" role="status">남은 일정 0개</p>
-      <p id="storage-message" role="status" hidden></p>
-    </footer>
+      <section class="planner-panel deadline-panel" aria-labelledby="deadline-heading">
+        <h2 id="deadline-heading">마감일 달력</h2>
+        <div class="calendar-header">
+          <button id="deadline-previous" class="outline-button" type="button" aria-label="마감 달력 이전 달">‹</button>
+          <p id="deadline-month" aria-live="polite"></p>
+          <button id="deadline-next" class="outline-button" type="button" aria-label="마감 달력 다음 달">›</button>
+        </div>
+        <div class="calendar-grid deadline-weekdays" aria-hidden="true">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div id="deadline-days" class="calendar-grid" aria-label="마감일 날짜"></div>
+        <div class="deadline-details" aria-live="polite">
+          <h3 id="deadline-date"></h3>
+          <p id="deadline-empty">이날 마감하는 일정이 없어요.</p>
+          <ul id="deadline-list"></ul>
+        </div>
+      </section>
+    </div>
   </main>
 
   <dialog id="schedule-dialog" aria-labelledby="schedule-dialog-title">

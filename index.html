@@ -14,13 +14,7 @@
       <p>오늘 해야 할 공부를 정리해 보세요!</p>
     </header>
 
-    <form id="schedule-form">
-      <label for="schedule-title">일정 제목</label>
-      <div class="form-row">
-        <input id="schedule-title" type="text" placeholder="공부할 일을 입력하세요">
-        <button class="add-button" type="submit">추가</button>
-      </div>
-    </form>
+    <button id="open-schedule" class="add-button" type="button">일정 추가</button>
 
     <section aria-labelledby="schedule-heading">
       <h2 id="schedule-heading">나의 학습 일정</h2>
@@ -30,7 +24,42 @@
 
     <footer>
       <p id="remaining-count" role="status">남은 일정 0개</p>
+      <p id="storage-message" role="status" hidden></p>
     </footer>
   </main>
+
+  <dialog id="schedule-dialog" aria-labelledby="schedule-dialog-title">
+    <h2 id="schedule-dialog-title">일정 추가</h2>
+    <form id="schedule-form">
+      <label for="schedule-title">일정 이름</label>
+      <input id="schedule-title" type="text" placeholder="공부할 일을 입력하세요" aria-describedby="title-error" autofocus>
+      <p id="title-error" hidden>일정 이름을 입력해 주세요.</p>
+
+      <label for="open-calendar">마감일</label>
+      <button id="open-calendar" class="outline-button" type="button" aria-haspopup="dialog">마감일 선택</button>
+
+      <div class="dialog-actions">
+        <button id="cancel-schedule" class="outline-button" type="button">취소</button>
+        <button id="submit-schedule" class="add-button" type="submit">추가</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+    <h2 id="calendar-title">마감일 선택</h2>
+    <div class="calendar-header">
+      <button id="previous-month" class="outline-button" type="button" aria-label="이전 달">‹</button>
+      <p id="calendar-month" aria-live="polite"></p>
+      <button id="next-month" class="outline-button" type="button" aria-label="다음 달">›</button>
+    </div>
+    <div class="calendar-grid" aria-hidden="true">
+      <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+    </div>
+    <div id="calendar-days" class="calendar-grid" aria-label="날짜"></div>
+    <div class="dialog-actions">
+      <button id="clear-date" class="outline-button" type="button">마감일 없음</button>
+      <button id="cancel-calendar" class="outline-button" type="button">닫기</button>
+    </div>
+  </dialog>
 </body>
 </html>

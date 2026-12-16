@@ -40,18 +40,11 @@ header p, #empty-message {
   color: #52655e;
 }
 
-#schedule-form {
+#open-schedule {
   margin-bottom: 2rem;
 }
 
-#schedule-form label {
-  display: block;
-  margin-bottom: 0.4rem;
-  font-weight: 600;
-}
-
-/* 좁은 화면에서도 입력칸이 버튼 옆에서 줄어들게 합니다. */
-.form-row {
+.calendar-header, .dialog-actions {
   display: flex;
   gap: 0.5rem;
 }
@@ -61,8 +54,7 @@ input, button {
 }
 
 #schedule-title {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   padding: 0.65rem;
   border: 1px solid #839b90;
   border-radius: 0.5rem;
@@ -77,8 +69,8 @@ button {
 }
 
 .add-button {
-  background: #886600;
-  color: #fff;
+  background: #c5dbf6;
+  color: #183451;
 }
 
 .delete-button {
@@ -119,6 +111,15 @@ button {
   cursor: pointer;
 }
 
+.schedule-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.schedule-actions button {
+  padding-inline: 0.45rem;
+}
+
 .schedule-item input {
   flex-shrink: 0;
   width: 1.1rem;
@@ -132,9 +133,92 @@ button {
 }
 
 /* 체크한 일정은 제목에 줄을 그어 구분합니다. */
-.schedule-item input:checked + .schedule-title {
+.schedule-item input:checked + .schedule-details .schedule-title {
   color: #52655e;
   text-decoration: line-through;
+}
+
+.schedule-details {
+  min-width: 0;
+}
+
+.schedule-details time {
+  display: block;
+  color: #52655e;
+  font-size: 0.875rem;
+}
+
+/* 달력이 추가 창 위에 열릴 때 뒤쪽 화면을 어둡게 합니다. */
+dialog::backdrop {
+  background: rgb(23 44 38 / 35%);
+}
+
+dialog {
+  box-sizing: border-box;
+  width: min(24rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(0.85rem, 4vw, 1.5rem);
+  border: 1px solid #d6e3dc;
+  border-radius: 1rem;
+  color: inherit;
+}
+
+#schedule-form label {
+  display: block;
+  margin: 0.85rem 0 0.35rem;
+  font-weight: 600;
+}
+
+#title-error {
+  margin-top: 0.35rem;
+  color: #943838;
+  font-size: 0.875rem;
+}
+
+.outline-button {
+  border-color: #839b90;
+  background: #fff;
+  color: inherit;
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.calendar-header {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.calendar-day {
+  min-height: 2.25rem;
+  padding: 0;
+  background: #fff;
+  color: inherit;
+}
+
+.calendar-day:hover {
+  background: #eef4f1;
+}
+
+.calendar-day[aria-current="date"] {
+  border-color: #176347;
+}
+
+.calendar-day[aria-pressed="true"] {
+  background: #176347;
+  color: #fff;
 }
 
 footer {
